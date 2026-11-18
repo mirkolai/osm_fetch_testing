@@ -165,7 +165,7 @@ export function renderProgressBarChart(containerId, values, averages, color = '#
     group.appendChild(details);
 
     container.appendChild(group);
-    container.appendChild(buildBar('Collegamento (Connettività)', clamp01(values.closeness), num(averages, 'closeness'), color));
+    //container.appendChild(buildBar('Collegamento (Connettività)', clamp01(values.closeness), num(averages, 'closeness'), color));
 
     const legend = document.createElement('div');
     legend.className = 'pbc-legend';

@@ -28,7 +28,7 @@ class PreexplorationResponse(BaseModel):
     proximity_max_minutes: int  # minuti
     density: int  # 0-5
     entropy: int  # 0-5
-    closeness: int  # 0-5
+    #closeness: int  # 0-5
 
 class PostexplorationResponse(BaseModel):
     """Risposte del terzo questionario (post-esplorazione)"""
@@ -37,7 +37,7 @@ class PostexplorationResponse(BaseModel):
     proximity_max_minutes: int  # minuti
     density: int  # 0-5
     entropy: int  # 0-5
-    closeness: int  # 0-5
+    #closeness: int  # 0-5
     platform_understanding_help: int  # 0-5
     opinion_revision: int  # 0-5
     additional_comments: str  # testo libero

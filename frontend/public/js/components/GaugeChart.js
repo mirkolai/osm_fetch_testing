@@ -82,6 +82,8 @@ function interpolateOnScale(value, knots) {
  * della città: 0 = mediana, estremi = 5° e 95° percentile, fasce = quintili.
  */
 export function computeGaugeDifference(values, averages) {
+
+    console.log(averages);
     if (!values || !averages) {
         return null;
     }
@@ -89,7 +91,9 @@ export function computeGaugeDifference(values, averages) {
     if (!scale || !Array.isArray(scale.knots) || scale.knots.length !== SCALE_POSITIONS.length) {
         return null;
     }
-    const streetIndex = (clamp01(values.poi_accessibility) + clamp01(values.closeness)) / 2;
+    //const streetIndex = (clamp01(values.poi_accessibility) + clamp01(values.closeness)) / 2;
+    const streetIndex = clamp01(values.poi_accessibility)
+
     const medianIndex = scale.knots[3];
     const sample = Array.isArray(scale.sample_indices) ? scale.sample_indices : [];
     const rank = sample.length
@@ -127,7 +131,7 @@ export function renderGaugeChart(containerId, values, averages) {
 
     const subtitle = document.createElement('div');
     subtitle.className = 'gauge-subtitle';
-    subtitle.textContent = 'Accessibilità ai POI e Connettività combinate in un unico indice';
+    subtitle.textContent = 'Accessibilità ai POI';
 
     const svg = el('svg', {
         viewBox: '0 0 300 205',
@@ -194,7 +198,7 @@ export function renderGaugeChart(containerId, values, averages) {
         }
     }
 
-    caption.textContent = `Questo indirizzo presenta un livello di accessibilità e connessione ${comparisonText} `
+    caption.textContent = `Questo indirizzo presenta un livello di accessibilità ${comparisonText} `
         + `(indice ${Math.round(result.streetIndex * 100)}% contro una mediana di ${Math.round(result.cityIndex * 100)}%).`;
 
     container.appendChild(title);
