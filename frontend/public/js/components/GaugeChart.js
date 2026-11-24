@@ -1,16 +1,16 @@
 const SVG_NS = 'http://www.w3.org/2000/svg';
-const RANGE = 100; // il quadrante va da -100 a +100, con 0 sulla mediana della città
+const RANGE = 100;
 const CX = 150;
 const CY = 140;
 const R_OUTER = 120;
 const R_INNER = 78;
 
 const BANDS = [
-    { from: -100, to: -60, color: '#d9534f', label: 'Molto peggiore' },
-    { from: -60, to: -20, color: '#f0ad4e', label: 'Peggiore' },
-    { from: -20, to: 20, color: '#e9d85a', label: 'In linea' },
-    { from: 20, to: 60, color: '#8cc16a', label: 'Migliore' },
-    { from: 60, to: 100, color: '#3f9b4f', label: 'Molto migliore' },
+    { from: 0, to: 20, color: '#d9534f', label: 'Molto bassa' },
+    { from: 20, to: 40, color: '#f0ad4e', label: 'Bassa' },
+    { from: 40, to: 60, color: '#e9d85a', label: 'Media' },
+    { from: 60, to: 80, color: '#8cc16a', label: 'Alta' },
+    { from: 80, to: 100, color: '#3f9b4f', label: 'Molto alta' },
 ];
 
 const clamp01 = (value) => Math.max(0, Math.min(Number(value) || 0, 1));
@@ -21,11 +21,8 @@ const el = (name, attrs = {}) => {
     return node;
 };
 
-// Percentuale (-RANGE..+RANGE) -> angolo in radianti (da PI a 0, da sinistra a destra).
-const toAngle = (percent) => {
-    const clamped = Math.max(-RANGE, Math.min(percent, RANGE));
-    return Math.PI * (1 - (clamped + RANGE) / (2 * RANGE));
-};
+// Punteggio (0..100) -> angolo in radianti (da PI a 0, da sinistra a destra).
+const toAngle = (percent) => Math.PI * (1 - Math.max(0, Math.min(percent, RANGE)) / RANGE);
 
 const point = (radius, angle) => [CX + radius * Math.cos(angle), CY - radius * Math.sin(angle)];
 
@@ -52,62 +49,24 @@ function buildText(content, x, y, { size = 12, weight = 400, color = '#333', anc
     return text;
 }
 
-const formatSigned = (value) => `${value > 0 ? '+' : ''}${value}`;
-
-// Posizioni sul quadrante dei percentili 5, 20, 40, 50, 60, 80, 95 dell'indice cittadino:
-// i limiti dei quintili coincidono con i confini delle fasce colorate.
-const SCALE_POSITIONS = [-100, -60, -20, 0, 20, 60, 100];
-
-// Interpolazione lineare a tratti dell'indice sui nodi della scala (-100..+100).
-function interpolateOnScale(value, knots) {
-    if (value <= knots[0]) {
-        return SCALE_POSITIONS[0];
-    }
-    for (let i = 1; i < knots.length; i += 1) {
-        if (value <= knots[i]) {
-            const width = knots[i] - knots[i - 1];
-            if (width <= 0) {
-                return SCALE_POSITIONS[i];
-            }
-            const t = (value - knots[i - 1]) / width;
-            return SCALE_POSITIONS[i - 1] + t * (SCALE_POSITIONS[i] - SCALE_POSITIONS[i - 1]);
-        }
-    }
-    return SCALE_POSITIONS[SCALE_POSITIONS.length - 1];
-}
-
 /**
- * Indice sintetico = media tra Accessibilità ai POI e Connettività (closeness).
- * La scala del gauge deriva dalla distribuzione dello stesso indice sul campione di nodi
- * della città: 0 = mediana, estremi = 5° e 95° percentile, fasce = quintili.
+ * Usa lo stesso punteggio 0..1 del bar chart per l'accessibilità ai servizi.
  */
 export function computeGaugeDifference(values, averages) {
-
-    console.log(averages);
-    if (!values || !averages) {
+    if (!values || !Number.isFinite(values.poi_accessibility)) {
         return null;
     }
-    const scale = averages.gauge_scale;
-    if (!scale || !Array.isArray(scale.knots) || scale.knots.length !== SCALE_POSITIONS.length) {
-        return null;
-    }
-    //const streetIndex = (clamp01(values.poi_accessibility) + clamp01(values.closeness)) / 2;
-    const streetIndex = clamp01(values.poi_accessibility)
-
-    const medianIndex = scale.knots[3];
-    const sample = Array.isArray(scale.sample_indices) ? scale.sample_indices : [];
-    const rank = sample.length
-        ? (sample.filter((v) => v <= streetIndex + 1e-9).length / sample.length) * 100
-        : null;
+    const streetIndex = clamp01(values.poi_accessibility);
     return {
         streetIndex,
-        cityIndex: medianIndex,
-        percent: interpolateOnScale(streetIndex, scale.knots),
-        rank,
+        cityIndex: Number.isFinite(averages?.poi_accessibility)
+            ? clamp01(averages.poi_accessibility)
+            : null,
+        percent: streetIndex * RANGE,
     };
 }
 
-export function renderGaugeChart(containerId, values, averages) {
+export function renderGaugeChart(containerId, values, averages, { personalized = false } = {}) {
     const container = document.getElementById(containerId);
     if (!container) {
         return;
@@ -127,17 +86,17 @@ export function renderGaugeChart(containerId, values, averages) {
 
     const title = document.createElement('div');
     title.className = 'gauge-title';
-    title.textContent = 'Confronto complessivo con la città';
+    title.textContent = personalized ? 'Accessibilità ai servizi selezionati' : 'Accessibilità ai servizi';
 
     const subtitle = document.createElement('div');
     subtitle.className = 'gauge-subtitle';
-    subtitle.textContent = 'Accessibilità ai POI';
+    subtitle.textContent = '';
 
     const svg = el('svg', {
         viewBox: '0 0 300 205',
         class: 'gauge-svg',
         role: 'img',
-        'aria-label': `Posizione sul quadrante: ${formatSigned(percent)} rispetto alla mediana cittadina (${band.label})`,
+        'aria-label': `${title.textContent}: ${percent}%, ${band.label}`,
     });
 
     // Le fasce sono colorate solo fino alla lancetta; il resto resta grigio.
@@ -154,17 +113,17 @@ export function renderGaugeChart(containerId, values, averages) {
         }
     });
 
-    [-100, -60, -20, 0, 20, 60, 100].forEach((tick) => {
+    [0, 20, 40, 60, 80, 100].forEach((tick) => {
         const [x, y] = point(R_OUTER + 14, toAngle(tick));
-        svg.appendChild(buildText(tick === 0 ? '0' : formatSigned(tick), x, y + 4, { size: 11, color: '#666' }));
+        svg.appendChild(buildText(`${tick}%`, x, y + 4, { size: 11, color: '#666' }));
     });
 
-    // Tacca nera sulla mediana cittadina (0).
-    const [mx1, my1] = point(R_INNER - 4, toAngle(0));
-    const [mx2, my2] = point(R_OUTER + 4, toAngle(0));
-    svg.appendChild(el('line', { x1: mx1, y1: my1, x2: mx2, y2: my2, stroke: '#000', 'stroke-width': 3 }));
+    if (result.cityIndex !== null) {
+        const [mx1, my1] = point(R_INNER - 4, toAngle(result.cityIndex * RANGE));
+        const [mx2, my2] = point(R_OUTER + 4, toAngle(result.cityIndex * RANGE));
+        svg.appendChild(el('line', { x1: mx1, y1: my1, x2: mx2, y2: my2, stroke: '#000', 'stroke-width': 3 }));
+    }
 
-    // Lancetta: ruota da -90° (sinistra) a +90° (destra) rispetto alla verticale.
     const needleAngle = toAngle(result.percent);
     const [nx, ny] = point(R_OUTER - 14, needleAngle);
     const needle = el('line', {
@@ -180,26 +139,37 @@ export function renderGaugeChart(containerId, values, averages) {
     svg.appendChild(el('circle', { cx: CX, cy: CY, r: 9, fill: '#333' }));
 
     svg.appendChild(buildText(band.label, CX, CY + 36, { size: 22, weight: 700, color: band.color === '#e9d85a' ? '#8a7d1f' : band.color }));
-    svg.appendChild(buildText('rispetto alla mediana della città', CX, CY + 52, { size: 12, color: '#555' }));
+    svg.appendChild(buildText(`${percent}%`, CX, CY + 52, { size: 12, color: '#555' }));
     const caption = document.createElement('div');
     caption.className = 'gauge-caption';
 
-    const rank = result.rank;
 
-    let comparisonText = '';
+    const cityAverage = result.cityIndex;
+    const scoreLabel = personalized
+        ? 'Punteggio di accessibilità per i servizi selezionati'
+        : 'Punteggio di accessibilità';
 
-    if (rank !== null && Number.isFinite(rank)) {
-        const percentile = Math.round(rank);
+    if (cityAverage === null) {
+        caption.textContent = `${scoreLabel}: ${percent}%.`;
+    } else {
+        const average = Math.round(cityAverage * 100);
+        const diff = percent - average;
+        const tolerance = 2;
 
-        if (percentile >= 50) {
-            comparisonText = `superiore al ${percentile}% delle vie del campione cittadino`;
+        let verdict;
+
+        if (Math.abs(diff) <= tolerance) {
+            verdict = 'in linea con la media della città';
+        } else if (diff < 0) {
+            verdict = `inferiore alla media della città di ${Math.abs(diff)} punti`;
         } else {
-            comparisonText = `inferiore al ${100 - percentile}% delle vie del campione cittadino`;
+            verdict = `superiore alla media della città di ${diff} punti`;
         }
+
+        caption.textContent =
+            `${scoreLabel} (${percent}%) ${verdict}. La tacca nera rappresenta la media della città (${average}%).`;
     }
 
-    caption.textContent = `Questo indirizzo presenta un livello di accessibilità ${comparisonText} `
-        + `(indice ${Math.round(result.streetIndex * 100)}% contro una mediana di ${Math.round(result.cityIndex * 100)}%).`;
 
     container.appendChild(title);
     container.appendChild(subtitle);

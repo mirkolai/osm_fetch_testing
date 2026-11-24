@@ -5,14 +5,14 @@ const BAND_COLORS = ['#d9534f', '#f0ad4e', '#e9d85a', '#8cc16a', '#3f9b4f'];
 const TICKS = [20, 40, 60, 80];
 
 // Progress bar a termometro con marcatore verticale nero per la media cittadina.
-function buildBar(label, value, average, color, { small = false } = {}) {
+function buildBar(label, value, average, color, { small = false, personalized = false } = {}) {
 
     const BAR_DESCRIPTIONS = {
-        'Vicinanza (Prossimità)': 'Tempo necessario per raggiungere tutti i servizi essenziali.',
-        'Quantità (Densità)': 'Numero di servizi presenti nell’area raggiungibile entro il tempo di percorrenza considerato.',
-        'Varietà (Diversità)': 'Diversità delle tipologie di servizi disponibili, che misura la capacità dell’area di soddisfare esigenze differenti.',
-        'Collegamento (Connettività)': 'Centralità della rete stradale, che esprime quanto rapidamente l’area è collegata al resto della rete urbana.',
-        'Accessibilità ai servizi': 'Indicatore complessivo che sintetizza la facilità con cui è possibile raggiungere un’offerta ampia e diversificata di servizi.'
+        'Vicinanza Media': 'Tempo necessario per raggiungere tutti i servizi essenziali.',
+        'Quantità': 'Numero di servizi presenti nell’area raggiungibile entro il tempo di percorrenza considerato.',
+        'Varietà': 'Diversità delle tipologie di servizi disponibili, che misura la capacità dell’area di soddisfare esigenze differenti.',
+        //'Collegamento (Connettività)': 'Centralità della rete stradale, che esprime quanto rapidamente l’area è collegata al resto della rete urbana.',
+        //'Accessibilità ai servizi': 'Indicatore complessivo che sintetizza la facilità con cui è possibile raggiungere un’offerta ampia e diversificata di servizi.'
     };
 
 
@@ -72,21 +72,61 @@ function buildBar(label, value, average, color, { small = false } = {}) {
         track.appendChild(tickLabel);
     });
 
-    if (Number.isFinite(average)) {
+    const hasAverage = Number.isFinite(average);
+    if (hasAverage) {
         const marker = document.createElement('div');
         marker.className = 'pbc-avg';
         marker.style.setProperty('--avg', clamp01(average) * 100);
         track.appendChild(marker);
+    }
 
+    if (personalized) {
         const v = clamp01(value);
         const a = clamp01(average);
-        if (a > 0) {
-            const diff = Math.round((Math.abs(v - a) / a) * 100);
-            const verdict = v >= a ? 'migliore' : 'peggiore';
-            row.title = `Questo indirizzo ha un valore di ${label}, ${verdict} del ${diff}% rispetto al resto della città (media ${Math.round(a * 100)}%)`;
+        const tolerance = 0.02; // 2 punti percentuali
+
+        if (a >= 0) {
+            const diff = Math.round(Math.abs(v - a) * 100);
+
+            let verdict;
+
+            if (Math.abs(v - a) <= tolerance) {
+                verdict = 'in linea con la media della città';
+            } else if (v < a) {
+                verdict = `peggiore di ${diff} punti rispetto alla media della città`;
+
+            } else {
+                verdict = `migliore di ${diff} punti rispetto alla media della città`;
+            }
+
+            row.title = `Questo indirizzo ha un valore di ${label} per i servizi selezionati ${verdict}. La media della città è rappresentata dalla barra nera (${Math.round(a * 100)}%).`;
         } else {
-            row.title = `Questo indirizzo ha un valore di ${label}; la media della città è 0%`;
+            row.title =  ``
         }
+    } else if (hasAverage) {
+        const v = clamp01(value);
+        const a = clamp01(average);
+        const tolerance = 0.02; // 2 punti percentuali
+
+        if (a > 0) {
+            const diff = Math.round(Math.abs(v - a) * 100);
+
+            let verdict;
+
+            if (Math.abs(v - a) <= tolerance) {
+                verdict = 'in linea con la media della città';
+            } else if (v < a) {
+                verdict = `peggiore di ${diff} punti rispetto alla media della città`;
+
+            } else {
+                verdict = `migliore di ${diff} punti rispetto alla media della città`;
+            }
+
+            row.title = `Questo indirizzo ha un valore di ${label} ${verdict}. La media della città è rappresentata dalla barra nera (${Math.round(a * 100)}%).`;
+        } else {
+            row.title =  ``;
+        }
+
     }
 
     row.appendChild(head);
@@ -120,7 +160,13 @@ function buildInfoLabel(title, description) {
 
 
 
-export function renderProgressBarChart(containerId, values, averages, color = '#483d8b') {
+export function renderProgressBarChart(
+    containerId,
+    values,
+    averages,
+    color = '#483d8b',
+    { personalized = false } = {},
+) {
 
     console.log('===== PROGRESS BAR CHART =====');
     console.log('Container:', containerId);
@@ -146,22 +192,22 @@ export function renderProgressBarChart(containerId, values, averages, color = '#
     const prox = (p) => (p ? 1 - clamp01(p.proximity_score) : NaN);
     const num = (p, key) => (p && Number.isFinite(p[key]) ? clamp01(p[key]) : NaN);
 
-    const accessibility = buildBar(
+    /*const accessibility = buildBar(
         'Accessibilità ai servizi',
         clamp01(values.poi_accessibility),
         num(averages, 'poi_accessibility'),
         color,
     );
-    accessibility.classList.add('pbc-hoverable');
+    accessibility.classList.add('pbc-hoverable');*/
 
     const details = document.createElement('div');
     details.className = 'pbc-details';
-    details.appendChild(buildBar('Vicinanza (Prossimità)', prox(values), prox(averages), color, { small: true }));
-    details.appendChild(buildBar('Varietà (Diversità)', clamp01(values.entropy_score), num(averages, 'entropy_score'), color, { small: true }));
-    details.appendChild(buildBar('Quantità (Densità)', clamp01(values.density_score), num(averages, 'density_score'), color, { small: true }));
+    details.appendChild(buildBar('Vicinanza Media', prox(values), prox(averages), color, { small: true, personalized }));
+    details.appendChild(buildBar('Varietà', clamp01(values.entropy_score), num(averages, 'entropy_score'), color, { small: true, personalized }));
+    details.appendChild(buildBar('Quantità', clamp01(values.density_score), num(averages, 'density_score'), color, { small: true, personalized }));
     const group = document.createElement('div');
     group.className = 'pbc-group';
-    group.appendChild(accessibility);
+    //group.appendChild(accessibility);
     group.appendChild(details);
 
     container.appendChild(group);

@@ -34,12 +34,12 @@
             </div>
         </div>
         <div class="sidebar-title">
-            <i class="bi bi-bar-chart me-2"></i> Analisi dei Servizi
+            Analisi dei Servizi
         </div>
         
-        <p class="userstudy-analysis-description">
-            Esplora la mappa per scoprire i servizi disponibili nella tua area selezionata.
-        </p>
+        <!-- <p class="userstudy-analysis-description">
+           Esplora la mappa per scoprire i servizi disponibili nell’area selezionata.
+        </p> -->
         
         <!-- Loading Indicator -->
         <div id="loading-spinner" class="loading-spinner">
@@ -86,19 +86,18 @@
         <div class="modal-content-box step5-modal-content">
             <button class="modal-close" id="modal-close">&times;</button>
         <p class="modal-description">
-Questa analisi valuta l'accessibilità ai servizi selezionati, confrontandola con quella relativa all'intero insieme dei servizi considerati, per evidenziare come le diverse esigenze influenzino l'accessibilità dell'area.        </p>
-            <div id="spider-chart-modal">
+Questa sezione mostra l'accessibilità ai servizi che hai selezionato nell'area in cui vivi, confrontandola con quella relativa all'insieme di tutti i servizi e alla media cittadina.            <div id="spider-chart-modal">
 
                 <section class="step5-chart-panel step5-chart-panel-personalized">
-                    <h5>Servizi Personalizzati</h5>
-                    <div id="spider-chart-modal-personalized" class="step5-chart-canvas"></div>
+                    <h5>Servizi Selezionati</h5>
                     <div id="gauge-chart-modal-personalized" class="gauge-chart"></div>
+                    <div id="spider-chart-modal-personalized" class="step5-chart-canvas"></div>
                     <div id="step5-personalized-legend" class="step5-radar-legend"></div>
                 </section>
                 <section class="step5-chart-panel step5-chart-panel-standard">
                     <h5>Tutti i Servizi</h5>
-                    <div id="spider-chart-modal-standard" class="step5-chart-canvas"></div>
                     <div id="gauge-chart-modal-standard" class="gauge-chart"></div>
+                    <div id="spider-chart-modal-standard" class="step5-chart-canvas"></div>
                     <div id="step5-standard-legend" class="step5-radar-legend"></div>
                 </section>
             </div>

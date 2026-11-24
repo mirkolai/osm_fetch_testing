@@ -22,19 +22,19 @@
                 </div>
             </div>
             
-            <h2 class="userstudy-title">Quale percezione hai del quartiere in cui vivi?</h2>
+            <h2 class="userstudy-title">Qualche informazione su dove vivi</h2>
             
-            <p class="userstudy-intro">
+            <!--<p class="userstudy-intro">
                 Da adesso in poi, considera la casa in cui vivi per la maggior parte del tempo e il quartiere in cui si trova.
-            </p>
+            </p> -->
             
             <div id="error-message" class="error-message"></div>
             
             <form id="preexploration-form">
                 <!-- Accessibility -->
                 <div class="form-section">
-                    <h5>Accessibilità (Comodità)</h5>
-                    <p class="form-section-desc">Quanto ritieni accessibile il quartiere in cui vivi in termini di facilità nella fruizione dei servizi?</p>
+                    <h5>Accessibilità</h5>
+                    <p class="form-section-desc">Quanto ritieni accessibile il luogo in cui vivi in termini di facilità nel raggiungere i servizi?</p>
                     <div class="slider-labels">
                         <span>Per nulla accessibile</span>
                         <span>Molto accessibile</span>
@@ -47,8 +47,8 @@
                 
                 <!-- Proximity Average -->
                 <div class="form-section">
-                    <h5>Vicinanza (Prossimità media)</h5>
-                    <p class="form-section-desc">Quanto tempo impieghi in genere per raggiungere a piedi i servizi essenziali?</p>
+                    <h5>Distanza media</h5>
+                    <p class="form-section-desc">In media, quanto tempo impieghi per raggiungere a piedi i servizi?</p>
                     <div class="slider-container">
                         <span>Minuti:</span>
                         <input type="number" name="proximity_avg_minutes" class="input-number" min="0" max="180" value="15" required>
@@ -57,14 +57,15 @@
                 
                 <!-- Proximity Max -->
                 <div class="form-section">
-                    <h5>Vicinanza (Prossimità massima)</h5>
-                    <p class="form-section-desc">Quanto tempo impieghi a raggiungere a piedi il più distante dei servizi essenziali?</p>
+                    <h5>Distanza massima</h5>
+                    <p class="form-section-desc">Quanto tempo impieghi per raggiungere a piedi il servizio più distante?</p>
                     <div class="slider-container">
                         <span>Minuti:</span>
                         <input type="number" name="proximity_max_minutes" class="input-number" min="0" max="180" value="30" required>
                     </div>
                 </div>
                 
+
                 <!-- Density -->
                 <div class="form-section">
                     <h5>Densità (Quantità)</h5>
@@ -78,11 +79,11 @@
                         <span class="slider-value" id="density-value">2</span> / 5
                     </div>
                 </div>
-                
+
                 <!-- Entropy -->
                 <div class="form-section">
-                    <h5>Varietà (Diversità)</h5>
-                    <p class="form-section-desc">Come valuteresti la varietà dei servizi disponibili a breve distanza?</p>
+                    <h5>Varietà</h5>
+                    <p class="form-section-desc">Come valuteresti la varietà tipologica dei servizi vicini a casa tua?</p>
                     <div class="slider-labels">
                         <span>Nessuna varietà</span>
                         <span>Molta varietà</span>
@@ -92,6 +93,11 @@
                         <span class="slider-value" id="entropy-value">2</span> / 5
                     </div>
                 </div>
+
+
+
+                
+
                 
                 <!-- Closeness -->
                 <!-- <div class="form-section">

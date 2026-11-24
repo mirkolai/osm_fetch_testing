@@ -160,7 +160,7 @@ body {
     border-radius: 8px;
     width: 90%;
     max-width: 900px;
-    max-height: 80vh;
+    /* max-height: 80vh; */
     overflow-y: auto;
     padding: 30px;
     position: relative;
@@ -271,4 +271,15 @@ body {
 
 .chart-info p {
     margin: 5px 0;
+}
+
+.category-badge {
+  display: inline-block;
+  background: #51477f !important; 
+  color: white;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  margin: 4px 4px 0 0;
+  --bs-bg-opacity: 1;
 }

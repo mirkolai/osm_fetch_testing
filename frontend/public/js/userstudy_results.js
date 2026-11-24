@@ -409,7 +409,7 @@ function displaySessionInfo() {
         if (sessionData.selected_categories && sessionData.selected_categories.length > 0) {
             categoriesList.replaceChildren(...sessionData.selected_categories.map(category => {
                 const badge = document.createElement('span');
-                badge.className = 'badge bg-primary';
+                badge.className = 'badge category-badge';
                 badge.textContent = window.getCategoryLabelIt(category);
                 return badge;
             }));
@@ -480,9 +480,15 @@ function drawSpiderChart(
         personalizedParameters,
         citySamplePersonalizedParameters,
         '#f56565',
+        { personalized: true },
     );
     renderGaugeChart(`gauge-chart-modal-standard`, defaultParameters, cityAverageParameters);
-    renderGaugeChart(`gauge-chart-modal-personalized`, personalizedParameters, citySamplePersonalizedParameters);
+    renderGaugeChart(
+        `gauge-chart-modal-personalized`,
+        personalizedParameters,
+        citySamplePersonalizedParameters,
+        { personalized: true },
+    );
     ['step5-standard-legend', 'step5-personalized-legend'].forEach((id) => {
         const legend = document.getElementById(id);
         if (legend) {

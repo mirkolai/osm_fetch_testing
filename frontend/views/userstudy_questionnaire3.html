@@ -25,19 +25,19 @@
 
             </div>
             
-            <h2 class="userstudy-title">Hai cambiato la percezione che hai del quartiere in cui vivi?</h2>
+            <h2 class="userstudy-title">La tua opinione su dove vivi, dopo l’esplorazione</h2>
             
-            <p class="userstudy-intro">
-                Dopo aver esplorato la mappa interattiva, valuta nuovamente come percepisci il tuo quartiere.
-            </p>
+            <!-- <p class="userstudy-intro">
+                Dopo aver esplorato la mappa interattiva, vorremmo sapere se e in che modo è cambiata la tua opinione sul luogo in cui vivi.
+            </p> -->
             
             <div id="error-message" class="error-message"></div>
             
             <form id="postexploration-form">
                 <!-- Accessibility -->
                 <div class="form-section">
-                    <h5>Accessibilità (Comodità)</h5>
-                    <p class="form-section-desc">Quanto ritieni accessibile il quartiere in cui vivi in termini di facilità nella fruizione dei servizi?</p>
+                    <h5>Accessibilità</h5>
+                    <p class="form-section-desc">Quanto ritieni accessibile il luogo in cui vivi in termini di facilità nel raggiungere i servizi?</p>
                     <div class="slider-labels">
                         <span>Per nulla accessibile</span>
                         <span>Molto accessibile</span>
@@ -50,8 +50,8 @@
                 
                 <!-- Proximity Average -->
                 <div class="form-section">
-                    <h5>Vicinanza (Distanza media)</h5>
-                    <p class="form-section-desc">Quanto tempo impieghi in genere per raggiungere a piedi i servizi essenziali?</p>
+                    <h5>Vicinanza media</h5>
+                    <p class="form-section-desc">In media, quanto tempo impieghi per raggiungere a piedi i servizi?</p>
                     <div class="slider-container">
                         <span>Minuti:</span>
                         <input type="number" name="proximity_avg_minutes" class="input-number" min="0" max="180" value="15" required>
@@ -60,8 +60,8 @@
                 
                 <!-- Proximity Max -->
                 <div class="form-section">
-                    <h5>Vicinanza (Distanza massima)</h5>
-                    <p class="form-section-desc">Quanto tempo impieghi a raggiungere a piedi il più distante dei servizi essenziali?</p>
+                    <h5>Vicinanza massima</h5>
+                    <p class="form-section-desc">QQuanto tempo impieghi per raggiungere a piedi il servizio più distante?</p>
                     <div class="slider-container">
                         <span>Minuti:</span>
                         <input type="number" name="proximity_max_minutes" class="input-number" min="0" max="180" value="30" required>
@@ -70,7 +70,7 @@
                 
                 <!-- Density -->
                 <div class="form-section">
-                    <h5>Densità (Quantità)</h5>
+                    <h5>Densità</h5>
                     <p class="form-section-desc">Come valuteresti la quantità complessiva di servizi disponibili a breve distanza?</p>
                     <div class="slider-labels">
                         <span>Nessuno</span>
@@ -84,8 +84,8 @@
                 
                 <!-- Entropy -->
                 <div class="form-section">
-                    <h5>Varietà (Diversità)</h5>
-                    <p class="form-section-desc">Come valuteresti la varietà dei servizi disponibili a breve distanza?</p>
+                    <h5>Varietà</h5>
+                    <p class="form-section-desc">Come valuteresti la varietà tipologica dei servizi vicini a casa tua?</p>
                     <div class="slider-labels">
                         <span>Nessuna varietà</span>
                         <span>Molta varietà</span>
@@ -110,15 +110,15 @@
                     </div>
                 </div>-->
                 
-                <!-- Question Divider -->
+                <!-- Question Divider
                 <div class="section-divider">
                     <h6><i class="bi bi-question-circle me-2"></i>Domande aggiuntive</h6>
-                </div>
+                </div>-->
                 
                 <!-- Platform Understanding -->
                 <div class="form-section">
-                    <h5>Impatto della piattaforma sulla comprensione</h5>
-                    <p class="form-section-desc">Quanto l'utilizzo della piattaforma ti ha aiutato a comprendere con maggiore precisione le reali distanze e i tempi per raggiungere i servizi?</p>
+                    <!--<h5>Impatto della piattaforma sulla comprensione</h5>-->
+                    <p class="form-section-desc">Quanto ti ha aiutato la piattaforma a comprendere meglio quanto sono distanti i servizi e quanto tempo occorre per raggiungerli?</p>
                     <div class="slider-labels">
                         <span>Per niente</span>
                         <span>Moltissimo</span>
@@ -131,8 +131,8 @@
                 
                 <!-- Opinion Revision -->
                 <div class="form-section">
-                    <h5>Revisione della tua opinione</h5>
-                    <p class="form-section-desc">In che misura i risultati personalizzati della piattaforma ti hanno portato a rivedere la tua opinione iniziale sulla qualità dei servizi nella tua zona?</p>
+                    <!--<h5>Revisione della tua opinione</h5>-->
+                    <p class="form-section-desc">Quanto è cambiata la tua opinione sui servizi disponibili nel luogo in cui vivi dopo aver esplorato la piattaforma?</p>
                     <div class="slider-labels">
                         <span>Per niente</span>
                         <span>Moltissimo</span>
@@ -145,8 +145,8 @@
                 
                 <!-- Comments -->
                 <div class="form-section form-section--no-border">
-                    <h5>Commenti finali</h5>
-                    <p class="form-section-desc">Hai altri commenti o osservazioni sulla percezione della tua zona o sull'impatto che questa piattaforma ha avuto su di te?</p>
+                    <!--<h5>Commenti finali</h5>-->
+                    <p class="form-section-desc">Vorresti aggiungere qualche commento o condividere altre riflessioni sull'esperienza con la piattaforma?</p>
                     <textarea name="additional_comments" class="textarea-custom" placeholder="Scrivi qui i tuoi commenti..."></textarea>
                 </div>
                 
