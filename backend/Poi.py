@@ -175,28 +175,25 @@ def get_detailed_pois_by_node_id(
         for poi_id in pois_ids:
             if poi_id in pois_details:
                 poi = pois_details[poi_id]
-                primary_category = poi["categories"].get("primary", "")
-                alternate_categories = poi["categories"].get("alternate", []) or []
+                categories = poi.get("categories") or {}
+                # Il DB salva come primary la categoria piu specifica (es. "bar"): si usa anche la
+                # gerarchia Overture (es. "alcoholic_beverage_venue") per il match con le categorie richieste.
+                hierarchy = list((poi.get("taxonomy") or {}).get("hierarchy") or [])
+                candidates = [
+                    categories.get("primary") or "",
+                    *(categories.get("alternate") or []),
+                    *reversed(hierarchy),
+                ]
+                matched_category = next((c for c in candidates if c in allowed_categories), None)
 
-                # Il frontend invia macro-categorie: qui lavoriamo su categorie atomiche espanse.
-                include_poi = (
-                    primary_category in allowed_categories
-                    or any(alt in allowed_categories for alt in alternate_categories)
-                )
-
-                if include_poi:
+                if matched_category:
                     detailed_pois_list.append({
                         "poi_id": poi_id,
                         "distance": float(pois_distances[poi_id]),
                         "location": _normalize_poi_location(poi["location"]),
                         "names": poi["names"],
                         "categories": poi["categories"],
-                        "display_category": original_to_new_category(primary_category)
-                        or next(
-                            (original_to_new_category(alt) for alt in alternate_categories
-                             if alt in allowed_categories),
-                            None,
-                        ),
+                        "display_category": original_to_new_category(matched_category),
                     })
 
         # Ordina la lista per distanza in ordine crescente
