@@ -72,7 +72,7 @@ function initializeMap() {
     // Se vuoi ripristinare il lock sull'area di Torino, riattiva questa riga.
     // map.setMaxBounds(TORINO_BOUNDS);
     
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png?key=cb1_5o62_1_a3909297d80dae1aeb017131', {
         attribution: '© OpenStreetMap',
         maxZoom: 19
     }).addTo(map);
